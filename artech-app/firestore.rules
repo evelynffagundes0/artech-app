@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Só estes e-mails Google podem ler e gravar os dados da Artech.
+    function autorizado() {
+      return request.auth != null && request.auth.token.email_verified == true &&
+        request.auth.token.email.lower() in [
+          'email_da_evelyn@gmail.com',
+          'email_do_josoel@gmail.com'
+        ];
+    }
+    match /{documento=**} {
+      allow read, write: if autorizado();
+    }
+  }
+}
